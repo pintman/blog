@@ -5,6 +5,7 @@ author: marco.bakera
 tags: review, film
 status: published
 slug: filmkritiken-im-november-2026
+mastodon: https://chaos.social/@pintman/117730037228880162
 ---
 
 Auch im November gab es ein paar Filme aus meiner Watchlist.
