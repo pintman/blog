@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="de" prefix="og: http://ogp.me/ns# fb: https://www.facebook.com/2008/fbml">
+<head>
+    <title>Eigene Telefonanlage mit Asterisk - /home/bakera/blog</title>
+    <!-- Using the latest rendering mode for IE -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+
+<link rel="canonical" href="https://blog.bakera.de/eigene-telefonanlage-mit-asterisk.html">
+
+        <meta name="author" content="marco.bakera" />
+        <meta name="keywords" content="Linux,Server,Tipp,Tools" />
+        <meta name="description" content="Asterisk ist eine freie Telefonanlage, die auf einem Raspberry Pi oder in einer kleinen VM läuft. Ich wollte mir das schon immer mal genauer anschauen und habe nun etwas Zeit in das Thema Telefonie über IP investiert. Genutzt habe ich dafür einen Lern-Skill, der mir Lektionen erstellt hat, die ich …" />
+
+        <meta property="og:site_name" content="/home/bakera/blog" />
+        <meta property="og:type" content="article"/>
+        <meta property="og:title" content="Eigene Telefonanlage mit Asterisk"/>
+        <meta property="og:url" content="https://blog.bakera.de/eigene-telefonanlage-mit-asterisk.html"/>
+        <meta property="og:description" content="Asterisk ist eine freie Telefonanlage, die auf einem Raspberry Pi oder in einer kleinen VM läuft. Ich wollte mir das schon immer mal genauer anschauen und habe nun etwas Zeit in das Thema Telefonie über IP investiert. Genutzt habe ich dafür einen Lern-Skill, der mir Lektionen erstellt hat, die ich …"/>
+        <meta property="article:published_time" content="2026-12-23" />
+            <meta property="article:section" content="Sonstiges" />
+            <meta property="article:tag" content="Linux" />
+            <meta property="article:tag" content="Server" />
+            <meta property="article:tag" content="Tipp" />
+            <meta property="article:tag" content="Tools" />
+            <meta property="article:author" content="marco.bakera" />
+
+
+
+    <!-- Bootstrap -->
+        <link rel="stylesheet" href="https://blog.bakera.de/theme/css/bootstrap.cerulean.min.css" type="text/css"/>
+    <link href="https://blog.bakera.de/theme/css/font-awesome.min.css" rel="stylesheet">
+
+    <link href="https://blog.bakera.de/theme/css/pygments/native.css" rel="stylesheet">
+    <link href="https://blog.bakera.de/theme/tipuesearch/tipuesearch.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://blog.bakera.de/theme/css/style.css" type="text/css"/>
+        <link href="https://blog.bakera.de/static/css/custom.css" rel="stylesheet">
+    <link href="https://blog.bakera.de/static/photoswipe/photoswipe.css" rel="stylesheet">
+
+        <link href="https://blog.bakera.de/feeds/all.atom.xml" type="application/atom+xml" rel="alternate"
+              title="/home/bakera/blog ATOM Feed"/>
+
+
+</head>
+<body>
+
+<a rel="me" href="https://chaos.social/@pintman"></a>
+<a rel="me" href="https://www.bakera.de/social"></a>
+
+<div class="navbar navbar-default navbar-fixed-top" role="navigation">
+    <div class="container">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-ex1-collapse">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a href="https://blog.bakera.de/" class="navbar-brand">
+/home/bakera/blog            </a>
+        </div>
+        <div class="collapse navbar-collapse navbar-ex1-collapse">
+            <ul class="nav navbar-nav">
+                         <li><a href="https://blog.bakera.de/pages/impressum.html">
+                             Impressum, Datenschutz
+                          </a></li>
+                         <li><a href="https://blog.bakera.de/pages/wiki.html">
+                             Wiki
+                          </a></li>
+                         <li><a href="https://blog.bakera.de/pages/about.html">
+                             Über
+                          </a></li>
+                <li><a href="https://blog.bakera.de/tags.html">Tags</a></li>
+            </ul>
+            <ul class="nav navbar-nav navbar-right">
+              <li><span>
+                <form class="navbar-search" action="/search.html">
+                  <input type="text" class="search-query" placeholder="Search" name="q" id="tipue_search_input" required>
+                </form></span>
+              </li>
+            </ul>
+        </div>
+        <!-- /.navbar-collapse -->
+    </div>
+</div> <!-- /.navbar -->
+
+<!-- Banner -->
+<!-- End Banner -->
+
+<!-- Content Container -->
+<div class="container">
+    <div class="row">
+        <div class="col-lg-12">
+    <section id="content">
+        <article>
+            <header class="page-header">
+                <h1>
+                    <a href="https://blog.bakera.de/eigene-telefonanlage-mit-asterisk.html"
+                       rel="bookmark"
+                       title="Permalink to Eigene Telefonanlage mit Asterisk">
+                        Eigene Telefonanlage mit Asterisk
+                    </a>
+                </h1>
+            </header>
+            <div class="entry-content">
+                <div class="panel">
+                    <div class="panel-body">
+<footer class="post-info">
+    <span class="label label-default">Date</span>
+    <span class="published">
+        <i class="fa fa-calendar"></i><time datetime="2026-12-23T08:58:00+01:00"> 23.12.2026</time>
+    </span>
+
+
+
+
+
+<span class="label label-default">Tags</span>
+	<a href="https://blog.bakera.de/tag/linux.html">Linux</a>
+        /
+	<a href="https://blog.bakera.de/tag/server.html">Server</a>
+        /
+	<a href="https://blog.bakera.de/tag/tipp.html">Tipp</a>
+        /
+	<a href="https://blog.bakera.de/tag/tools.html">Tools</a>
+    
+</footer><!-- /.post-info -->                    </div>
+                </div>
+                <p><a href="https://www.asterisk.org/">Asterisk</a> ist eine freie Telefonanlage, die auf einem Raspberry Pi oder in einer kleinen VM läuft. Ich wollte mir das schon immer mal genauer anschauen und habe nun etwas Zeit in das Thema Telefonie über IP investiert. Genutzt habe ich dafür einen Lern-Skill, der mir Lektionen erstellt hat, die ich dann abarbeiten konnte.</p>
+<p>Genauer habe ich mir ein pures Asterisk, FreePBX (ein Asterisk mit einer Web-GUI) und YATE (das auch vom POC für das eventphone genutzt wird) angeschaut.</p>
+<p>Am Ende dieser Anleitung rufen sich zwei Softphones gegenseitig an, ein Anrufbeantworter springt ein, wenn niemand abnimmt, und eine Rufgruppe lässt beide Telefone gleichzeitig klingeln.</p>
+<p>Zwei Protokolle tauchen dabei immer wieder auf: <strong>SIP</strong> vermittelt („Wer will wen sprechen?“), <strong>RTP</strong> transportiert den Ton. Beide nutzen getrennte Ports. Deshalb kann ein Telefon klingeln und das Gespräch trotzdem stumm bleiben.</p>
+<h2>Installation</h2>
+<p><code>apt install asterisk</code> scheitert auf Debian 12 und 13 und damit auch auf Raspberry Pi OS: Das <a href="https://tracker.debian.org/pkg/asterisk">Paket</a> gibt es derzeit nur in testing und unstable. Es bleibt der <a href="https://docs.asterisk.org/Getting-Started/Installing-Asterisk/Installing-Asterisk-From-Source/">Bau aus dem Quellcode</a>, hier mit der Version 22 LTS, die <a href="https://docs.asterisk.org/About-the-Project/Asterisk-Versions/">bis Oktober 2028 voll unterstützt</a> wird. Alle Befehle laufen als root:</p>
+<div class="highlight"><pre><span></span><code>apt<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>apt<span class="w"> </span>full-upgrade<span class="w"> </span>-y
+<span class="nb">cd</span><span class="w"> </span>/usr/local/src
+wget<span class="w"> </span>https://downloads.asterisk.org/pub/telephony/asterisk/asterisk-22-current.tar.gz
+tar<span class="w"> </span>xzf<span class="w"> </span>asterisk-22-current.tar.gz
+<span class="nb">cd</span><span class="w"> </span>asterisk-22.*/
+contrib/scripts/install_prereq<span class="w"> </span>install
+contrib/scripts/install_prereq<span class="w"> </span>install-unpackaged
+./configure
+make<span class="w"> </span>-j4
+make<span class="w"> </span>install
+make<span class="w"> </span>samples<span class="w">             </span><span class="c1"># Beispiele, überschreibt /etc/asterisk/*</span>
+make<span class="w"> </span>config<span class="w">              </span><span class="c1"># Startskript</span>
+make<span class="w"> </span>install-logrotate
+systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>asterisk
+asterisk<span class="w"> </span>-rx<span class="w"> </span><span class="s2">&quot;core show version&quot;</span>
+</code></pre></div>
+
+<p>Die letzte Zeile sollte eine 22er-Version melden. <code>asterisk -rx</code> schickt einen einzelnen Befehl an die laufende Anlage, <code>asterisk -rvvvvv</code> öffnet die interaktive Konsole. In dieser Konsole habe ich auch viel Zeit verbracht, um den Fluss der Nachrichten durch das System zu verfolgen. Asterisk bietet da eine schöne Sicht auf die Interna.</p>
+<h2>Telefone anlegen</h2>
+<p>Die Beispieldateien wandern beiseite und werden durch eigene, kleine Dateien ersetzt (man kann auch <code>_local.conf</code> nutzen und dann mit <code>#include</code> am Ende oder Anfang der eigentlichen Config einbinden):</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/etc/asterisk
+mv<span class="w"> </span>-n<span class="w"> </span>pjsip.conf<span class="w"> </span>pjsip.conf.sample
+mv<span class="w"> </span>-n<span class="w"> </span>extensions.conf<span class="w"> </span>extensions.conf.sample
+openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">12</span><span class="w">     </span><span class="c1"># je Telefon ein Passwort erzeugen oder einfach 1234 für den Test nutzen</span>
+</code></pre></div>
+
+<p>Asterisk verteilt ein Telefon auf <a href="https://docs.asterisk.org/Configuration/Channel-Drivers/SIP/Configuring-res_pjsip/PJSIP-Configuration-Sections-and-Relationships/">mehrere Objekte</a>:</p>
+<ul>
+<li><code>transport</code>: Worauf lauscht Asterisk? Den teilen sich alle Telefone.</li>
+<li><code>endpoint</code>: Was ist das für ein Gerät, und was darf es wählen?</li>
+<li><code>auth</code>: Wie weist es sich aus?</li>
+<li><code>aor</code>: Wo ist es gerade erreichbar? Kurz für Address Of Record.</li>
+</ul>
+<p>Abschnitte mit <code>(!)</code> am Ende sind nur Vorlagen. So bleibt der Eintrag pro Telefon kurz. Die Vorlage wird dann mit <code>(NAME-VORLAGE)</code> eingebunden.</p>
+<p>Die <code>/etc/asterisk/pjsip.conf</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[transport-udp]</span>
+<span class="na">type</span><span class="o">=</span><span class="s">transport</span>
+<span class="na">protocol</span><span class="o">=</span><span class="s">udp</span>
+<span class="na">bind</span><span class="o">=</span><span class="s">0.0.0.0</span>
+
+<span class="c1">; ---------- Vorlagen ----------</span>
+<span class="na">[nebenstelle](!)</span>
+<span class="na">type</span><span class="o">=</span><span class="s">endpoint</span>
+<span class="na">context</span><span class="o">=</span><span class="s">intern</span>
+<span class="na">disallow</span><span class="o">=</span><span class="s">all</span>
+<span class="na">allow</span><span class="o">=</span><span class="s">alaw,ulaw</span>
+<span class="na">direct_media</span><span class="o">=</span><span class="s">no</span><span class="w">           </span><span class="c1">; Ton läuft immer über Asterisk - Telefone</span>
+<span class="w">                          </span><span class="c1">; könnten auch direkt untereinander kommunizieren</span>
+
+<span class="na">[tpl-auth](!)</span>
+<span class="na">type</span><span class="o">=</span><span class="s">auth</span>
+<span class="na">auth_type</span><span class="o">=</span><span class="s">userpass</span>
+
+<span class="na">[tpl-aor](!)</span>
+<span class="na">type</span><span class="o">=</span><span class="s">aor</span>
+<span class="na">max_contacts</span><span class="o">=</span><span class="s">1</span><span class="w">            </span><span class="c1">; maximal eine Anmeldung - bei SIP-Telefon und </span>
+<span class="w">                          </span><span class="c1">; Softphone könnte man größere Werte nutzen</span>
+<span class="na">remove_existing</span><span class="o">=</span><span class="s">yes</span><span class="w">       </span><span class="c1">; neue Anmeldung ersetzt die alte</span>
+<span class="na">qualify_frequency</span><span class="o">=</span><span class="s">30</span><span class="w">      </span><span class="c1">; alle 30 s prüfen, ob das Telefon antwortet</span>
+
+<span class="c1">; ---------- 1001 ----------</span>
+<span class="na">[1001](nebenstelle)</span>
+<span class="na">auth</span><span class="o">=</span><span class="s">auth1001</span>
+<span class="na">aors</span><span class="o">=</span><span class="s">1001</span>
+<span class="na">callerid</span><span class="o">=</span><span class="s">Telefon 1001 &lt;1001&gt;</span>
+
+<span class="na">[auth1001](tpl-auth)</span>
+<span class="na">username</span><span class="o">=</span><span class="s">1001</span>
+<span class="na">password</span><span class="o">=</span><span class="s">PASSWORT-1001</span>
+
+<span class="na">[1001](tpl-aor)</span>
+
+<span class="c1">; ---------- 1002 ----------</span>
+<span class="na">[1002](nebenstelle)</span>
+<span class="na">auth</span><span class="o">=</span><span class="s">auth1002</span>
+<span class="na">aors</span><span class="o">=</span><span class="s">1002</span>
+<span class="na">callerid</span><span class="o">=</span><span class="s">Telefon 1002 &lt;1002&gt;</span>
+
+<span class="na">[auth1002](tpl-auth)</span>
+<span class="na">username</span><span class="o">=</span><span class="s">1002</span>
+<span class="na">password</span><span class="o">=</span><span class="s">PASSWORT-1002</span>
+
+<span class="na">[1002](tpl-aor)</span>
+</code></pre></div>
+
+<h2>Der Rufnummernplan</h2>
+<p>Was bei einer gewählten Nummer passiert, steht im Dialplan, der (verwirrenderweise) in <code>/etc/asterisk/extensions.conf</code> abgelegt wird. Die Verbindung zu den Telefonen ist der Kontext <code>intern</code> (eine Art Namensraum):</p>
+<div class="highlight"><pre><span></span><code><span class="k">[intern]</span>
+<span class="c1">; Ansage</span>
+<span class="na">exten</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; 100,1,Answer()</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Wait(1)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Playback(hello-world)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Hangup()</span>
+
+<span class="c1">; Echo-Test</span>
+<span class="na">exten</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; 600,1,Answer()</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Wait(1)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Echo()</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Hangup()</span>
+
+<span class="c1">; Nebenstellen 1001 und 1002</span>
+<span class="na">exten</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; _100[12],1,NoOp(Anruf von ${CALLERID(num)} an ${EXTEN})</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Dial(PJSIP/${EXTEN},20)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,NoOp(Ergebnis: ${DIALSTATUS})</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Playback(vm-nobodyavail)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Hangup()</span>
+</code></pre></div>
+
+<p>Das liest sich wie ein Programm: Jeder Anruf beginnt bei Schritt 1, <code>n</code> ist der jeweils nächste. Der Unterstrich leitet ein <a href="https://docs.asterisk.org/Configuration/Dialplan/Pattern-Matching/">Muster</a> ein, <code>_100[12]</code> passt also auf 1001 und 1002. <a href="https://docs.asterisk.org/Asterisk_22_Documentation/API_Documentation/Dialplan_Applications/Dial/"><code>Dial()</code></a> lässt es 20 Sekunden klingeln. Die Zeilen danach sind der Plan B, falls kein Gespräch zustande kommt. Mit NoOp lassen sich schön Debug-Meldungen einfügen, die man in der asterisk-Konsole verfolgen kann.</p>
+<div class="highlight"><pre><span></span><code>asterisk<span class="w"> </span>-rx<span class="w"> </span><span class="s2">&quot;core restart now&quot;</span>
+<span class="c1"># nach ein paar Sekunden:</span>
+asterisk<span class="w"> </span>-rx<span class="w"> </span><span class="s2">&quot;pjsip show endpoints&quot;</span>
+</code></pre></div>
+
+<p>Als Softphone eignen sich zum Beispiel <a href="https://www.linphone.org/">Linphone</a> oder <a href="https://www.zoiper.com">Zoiper</a>. Unter MacOS gibt es die schlichte App <a href="https://www.64characters.com">Telefon bzw. Telephone</a>. Dort ein SIP-Konto eines Drittanbieters anlegen: Benutzername <code>1001</code>, das Passwort aus der <code>pjsip.conf</code>, als Domain die IP-Adresse der Anlage und als Transport UDP. Das zweite Telefon meldet sich genauso als <code>1002</code> an. Läuft Asterisk in einer VM, sollte deren Netzwerk auf „Bridged“ stehen, damit auch das Smartphone sie erreicht.</p>
+<p>Jetzt der Reihe nach wählen: Die 100 spielt eine Ansage. Die 600 schickt die eigene Stimme zurück und beweist damit, dass der Ton in beide Richtungen funktioniert. Danach ruft 1001 die 1002 an. <code>core show channels</code> zeigt in der Konsole währenddessen zwei Kanäle: Asterisk reicht den Anruf nicht bloß durch, sondern führt zwei eigene Verbindungen und koppelt sie.</p>
+<h2>Anrufbeantworter und Rufgruppe</h2>
+<p>Die Postfächer kommen in eine eigene Datei, die von der <code>voicemail.conf</code> eingebunden wird (hier mit dem oben erwähnten include):</p>
+<div class="highlight"><pre><span></span><code>touch<span class="w"> </span>/etc/asterisk/voicemail_local.conf
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;#include voicemail_local.conf&#39;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/etc/asterisk/voicemail.conf
+</code></pre></div>
+
+<p>In der <code>/etc/asterisk/voicemail_local.conf</code> ergänzt <code>(+)</code> die bereits vorhandenen Abschnitte. <code>PIN-…</code> steht jeweils für eine selbst gewählte Ziffernfolge:</p>
+<div class="highlight"><pre><span></span><code><span class="na">[general](+)</span>
+<span class="na">maxsecs</span><span class="o">=</span><span class="s">180</span><span class="w">                  </span><span class="c1">; höchstens 3 Minuten</span>
+<span class="na">minsecs</span><span class="o">=</span><span class="s">2</span><span class="w">                    </span><span class="c1">; kürzere Nachrichten verwerfen</span>
+<span class="na">passwordlocation</span><span class="o">=</span><span class="s">spooldir</span><span class="w">    </span><span class="c1">; geänderte PINs nicht hierher zurückschreiben</span>
+
+<span class="na">[default](+)</span>
+<span class="c1">; Postfach = PIN,Name</span>
+<span class="na">1001</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">PIN-1001,Telefon 1001</span>
+<span class="na">1002</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">PIN-1002,Telefon 1002</span>
+<span class="na">200</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">PIN-200,Team</span>
+</code></pre></div>
+
+<p>Die Voicemail-Kontext default ist getrennt von den Kontexten in der <code>extensions.conf</code>.</p>
+<p>In der <code>extensions.conf</code> ersetzt der folgende Teil den bisherigen Block <code>_100[12]</code>. Variablen wie <code>${EXTEN}</code> enthalten den Namen der angerufenen Extension (Rufnummer). Mit <code>$[ ]</code> kann eine Bedingung geprüft werden.</p>
+<div class="highlight"><pre><span></span><code><span class="na">exten</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; _100[12],1,NoOp(Anruf von ${CALLERID(num)} an ${EXTEN})</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Dial(PJSIP/${EXTEN},20)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,NoOp(Ergebnis: ${DIALSTATUS})</span>
+<span class="w"> </span><span class="na">same =&gt; n,GotoIf($[&quot;${DIALSTATUS}&quot;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;BUSY&quot;</span><span class="na">]?besetzt)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,VoiceMail(${EXTEN}@default,u)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Hangup()</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n(besetzt),VoiceMail(${EXTEN}@default,b)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Hangup()</span>
+
+<span class="c1">; eigene Nachrichten abhören</span>
+<span class="na">exten</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; 800,1,Answer()</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Wait(1)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,VoiceMailMain(${CALLERID(num)}@default)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Hangup()</span>
+
+<span class="c1">; Rufgruppe: beide Telefone klingeln</span>
+<span class="na">exten</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; 200,1,NoOp(Rufgruppe, Anruf von ${CALLERID(num)})</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Dial(PJSIP/1001&amp;PJSIP/1002,20)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,VoiceMail(200@default,u)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Hangup()</span>
+
+<span class="c1">; Nachrichten der Gruppe abhören</span>
+<span class="na">exten</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; 820,1,Answer()</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Wait(1)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,VoiceMailMain(200@default)</span>
+<span class="w"> </span><span class="na">same</span><span class="w"> </span><span class="o">=</span><span class="s">&gt; n,Hangup()</span>
+</code></pre></div>
+
+<p><a href="https://docs.asterisk.org/Configuration/Applications/Voicemail/"><code>VoiceMail()</code></a> nimmt Nachrichten auf, <code>VoiceMailMain()</code> spielt sie ab. <code>u</code> und <code>b</code> wählen die Begrüßung für „nicht erreichbar (unavailable)“ und „besetzt (busy)“. Das <code>&amp;</code> in <code>Dial()</code> ruft mehrere Geräte gleichzeitig: Wer zuerst abnimmt, bekommt das Gespräch.</p>
+<div class="highlight"><pre><span></span><code>asterisk<span class="w"> </span>-rx<span class="w"> </span><span class="s2">&quot;voicemail reload&quot;</span>
+asterisk<span class="w"> </span>-rx<span class="w"> </span><span class="s2">&quot;dialplan reload&quot;</span>
+asterisk<span class="w"> </span>-rx<span class="w"> </span><span class="s2">&quot;voicemail show users&quot;</span>
+</code></pre></div>
+
+<h2>Wenn es hakt</h2>
+<p>In der Konsole zeigt <code>pjsip set logger on</code> jede SIP-Nachricht an, <code>pjsip set logger off</code> beendet das wieder.</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Wahrscheinliche Ursache</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kein <code>REGISTER</code> zu sehen</td>
+<td>Netzmodus der VM, falsche IP, Firewall (UDP 5060) oder Transport nicht UDP</td>
+</tr>
+<tr>
+<td><code>401 Unauthorized</code> nach dem ersten <code>REGISTER</code></td>
+<td>Kein Fehler: Asterisk fordert damit die Zugangsdaten an</td>
+</tr>
+<tr>
+<td>„Failed to authenticate“</td>
+<td>Benutzername oder Passwort falsch</td>
+</tr>
+<tr>
+<td>Anmeldung klappt, Anruf ergibt 404</td>
+<td>Nummer fehlt im Kontext, oft wurde nur <code>dialplan reload</code> vergessen</td>
+</tr>
+<tr>
+<td>Anruf steht, aber kein Ton</td>
+<td>RTP kommt nicht durch: NAT, Firewall oder fehlende Mikrofonfreigabe</td>
+</tr>
+</tbody>
+</table>
+<h2>Nach draußen telefonieren</h2>
+<p>Für den Anschluss ans öffentliche Telefonnetz habe ich <a href="https://www.freepbx.org/">FreePBX</a> genutzt, eine Weboberfläche für Asterisk. All das, was ich oben in den Dateien gemacht habe, geht dort über eine sehr umfangreiche grafische Oberfläche.</p>
+<p>Drei Bausteine genügen für den Weg nach draußen:</p>
+<ul>
+<li>Der <strong>Trunk</strong> ist die Leitung (oder mehrere) nach draußen. Hier meldet sich die Anlage selbst an, entweder beim Anbieter oder als IP-Telefon an einem vorhandenen Router wie der <a href="https://fritz.com/apps/knowledge-base/FRITZ-Box-5490/42_IP-Telefon-an-FRITZ-Box-anmelden-und-einrichten">FRITZ!Box</a>.</li>
+<li>Die <a href="https://sangomakb.atlassian.net/wiki/spaces/PG/pages/26116316/PBX+GUI+-+Inbound+Route+User+Guide"><strong>Inbound Route</strong></a> ordnet einer angerufenen Nummer ein internes Ziel zu.</li>
+<li>Die <a href="https://sangomakb.atlassian.net/wiki/spaces/PG/pages/26181933/PBX+GUI+-+Outbound+Routes+Module+User+Guide"><strong>Outbound Route</strong></a> entscheidet anhand der gewählten Nummer, welcher Trunk benutzt wird. Der erste Treffer gewinnt.</li>
+</ul>
+<p>Ab hier kann ein Fehler Geld kosten:</p>
+<ul>
+<li>Der Trunk gehört in den Kontext <code>from-pstn</code>, nie in <code>from-internal</code>. Sonst könnten Fremde von außen über die eigene Leitung telefonieren. Die Namen der Kontexte stammen aus FreePBX.</li>
+<li>Die Muster für ausgehende Anrufe eng halten und Auslands- und Sonderrufnummern nur bei Bedarf freigeben.</li>
+<li>Weboberfläche und Port 5060 nicht ins Internet freigeben.</li>
+<li>Notrufe nicht zum Testen wählen und ein Handy als Ausweichweg behalten.</li>
+</ul>
+<h2>Es geht auch anders: YATE</h2>
+<p><a href="https://github.com/yatevoip/yate">YATE</a> („Yet Another Telephony Engine“) löst dieselbe Aufgabe mit einem anderen Denkmodell. Asterisk arbeitet ein Rezept ab: Schritt 1, 2, 3. Bei YATE schicken sich Module <a href="https://docs.yate.ro/wiki/Yate_architecture">Nachrichten</a>. Kommt ein Anruf herein, fragt das SIP-Modul mit <code>call.route</code> in die Runde: „Wohin damit?“ Die Module werden nach Priorität gefragt, und wer das Ziel zuerst kennt, antwortet.</p>
+<p>In der Konsole (<code>nc 127.0.0.1 5038</code>) lässt sich dabei zusehen:</p>
+<div class="highlight"><pre><span></span><code>output on
+sniffer on filter ^call.route$
+</code></pre></div>
+
+<p>Das ist interessant, wenn man das Routing selbst programmieren möchte. Auch eigene Programme lassen sich über Skripte gut integrieren. <a href="https://eventphone.de/">Eventphone</a>, das Telefonnetz von vielen CCC-Veranstaltungen, hat für YATE ein <a href="https://github.com/eventphone/ywsd">eigenes Routing</a> entwickelt. Für den Einstieg würde ich bei Asterisk bleiben: Die Dokumentation ist umfangreicher, und der Anrufbeantworter ist schon eingebaut.</p>
+<p>Wer tiefer einsteigen möchte, findet im Buch <a href="https://www.oreilly.com/library/view/asterisk-the-definitive/9781492031598/">Asterisk: The Definitive Guide</a> die Konzepte ausführlich erklärt, wenn auch anhand der älteren Version 16.</p>
+<p>Bei YouTube haben mir die schon älteren Videos von Pascom gut geholfen. Mit dem Video <a href="https://youtu.be/jMQfSsO1da4">Introducing Asterisk Phone Systems</a> geht es los. Es geht nicht nur um Asterisk, sondern auch um die zugrundeliegenden Protokolle SIP und RTP bzw. Netzwerkgrundlagen wie NAT.</p>
+            </div>
+            <!-- /.entry-content -->
+        </article>
+    </section>
+
+        </div>
+    </div>
+</div>
+<!-- End Content Container -->
+
+
+
+<footer>
+   <div class="container">
+      <hr>
+      <div class="row">
+         <div class="col-xs-10">&copy; 2026 Marco Bakera
+            &middot; Powered by <a href="https://github.com/getpelican/pelican-themes/tree/master/pelican-bootstrap3" target="_blank">pelican-bootstrap3</a>,
+            <a href="http://docs.getpelican.com/" target="_blank">Pelican</a>,
+            <a href="http://getbootstrap.com" target="_blank">Bootstrap</a>         </div>
+         <div class="col-xs-2"><p class="pull-right"><i class="fa fa-arrow-up"></i> <a href="#">Back to top</a></p></div>
+      </div>
+   </div>
+</footer>
+<script src="https://blog.bakera.de/theme/js/jquery.min.js"></script>
+
+<!-- Include all compiled plugins (below), or include individual files as needed -->
+<script src="https://blog.bakera.de/theme/js/bootstrap.min.js"></script>
+
+<!-- Enable responsive features in IE8 with Respond.js (https://github.com/scottjehl/Respond) -->
+<script src="https://blog.bakera.de/theme/js/respond.min.js"></script>
+
+    <script src="https://blog.bakera.de/static/js/custom.js"></script>
+<script type="module" src="https://blog.bakera.de/static/photoswipe/init.js"></script>
+
+
+
+</body>
+</html>

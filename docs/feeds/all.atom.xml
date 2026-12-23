@@ -1,5 +1,238 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><title>/home/bakera/blog</title><link href="https://blog.bakera.de/" rel="alternate"/><link href="https://blog.bakera.de/feeds/all.atom.xml" rel="self"/><id>https://blog.bakera.de/</id><updated>2026-12-04T08:00:00+01:00</updated><entry><title>Filmkritiken im November 2026</title><link href="https://blog.bakera.de/filmkritiken-im-november-2026.html" rel="alternate"/><published>2026-12-04T08:00:00+01:00</published><updated>2026-12-04T08:00:00+01:00</updated><author><name>marco.bakera</name></author><id>tag:blog.bakera.de,2026-12-04:/filmkritiken-im-november-2026.html</id><summary type="html">&lt;p&gt;Auch im November gab es ein paar Filme aus meiner Watchlist.&lt;/p&gt;
+<feed xmlns="http://www.w3.org/2005/Atom"><title>/home/bakera/blog</title><link href="https://blog.bakera.de/" rel="alternate"/><link href="https://blog.bakera.de/feeds/all.atom.xml" rel="self"/><id>https://blog.bakera.de/</id><updated>2026-12-23T08:58:00+01:00</updated><entry><title>Eigene Telefonanlage mit Asterisk</title><link href="https://blog.bakera.de/eigene-telefonanlage-mit-asterisk.html" rel="alternate"/><published>2026-12-23T08:58:00+01:00</published><updated>2026-12-23T08:58:00+01:00</updated><author><name>marco.bakera</name></author><id>tag:blog.bakera.de,2026-12-23:/eigene-telefonanlage-mit-asterisk.html</id><summary type="html">&lt;p&gt;&lt;a href="https://www.asterisk.org/"&gt;Asterisk&lt;/a&gt; ist eine freie Telefonanlage, die auf einem Raspberry Pi oder in einer kleinen VM läuft. Ich wollte mir das schon immer mal genauer anschauen und habe nun etwas Zeit in das Thema Telefonie über IP investiert. Genutzt habe ich dafür einen Lern-Skill, der mir Lektionen erstellt hat, die ich …&lt;/p&gt;</summary><content type="html">&lt;p&gt;&lt;a href="https://www.asterisk.org/"&gt;Asterisk&lt;/a&gt; ist eine freie Telefonanlage, die auf einem Raspberry Pi oder in einer kleinen VM läuft. Ich wollte mir das schon immer mal genauer anschauen und habe nun etwas Zeit in das Thema Telefonie über IP investiert. Genutzt habe ich dafür einen Lern-Skill, der mir Lektionen erstellt hat, die ich dann abarbeiten konnte.&lt;/p&gt;
+&lt;p&gt;Genauer habe ich mir ein pures Asterisk, FreePBX (ein Asterisk mit einer Web-GUI) und YATE (das auch vom POC für das eventphone genutzt wird) angeschaut.&lt;/p&gt;
+&lt;p&gt;Am Ende dieser Anleitung rufen sich zwei Softphones gegenseitig an, ein Anrufbeantworter springt ein, wenn niemand abnimmt, und eine Rufgruppe lässt beide Telefone gleichzeitig klingeln.&lt;/p&gt;
+&lt;p&gt;Zwei Protokolle tauchen dabei immer wieder auf: &lt;strong&gt;SIP&lt;/strong&gt; vermittelt („Wer will wen sprechen?“), &lt;strong&gt;RTP&lt;/strong&gt; transportiert den Ton. Beide nutzen getrennte Ports. Deshalb kann ein Telefon klingeln und das Gespräch trotzdem stumm bleiben.&lt;/p&gt;
+&lt;h2&gt;Installation&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;apt install asterisk&lt;/code&gt; scheitert auf Debian 12 und 13 und damit auch auf Raspberry Pi OS: Das &lt;a href="https://tracker.debian.org/pkg/asterisk"&gt;Paket&lt;/a&gt; gibt es derzeit nur in testing und unstable. Es bleibt der &lt;a href="https://docs.asterisk.org/Getting-Started/Installing-Asterisk/Installing-Asterisk-From-Source/"&gt;Bau aus dem Quellcode&lt;/a&gt;, hier mit der Version 22 LTS, die &lt;a href="https://docs.asterisk.org/About-the-Project/Asterisk-Versions/"&gt;bis Oktober 2028 voll unterstützt&lt;/a&gt; wird. Alle Befehle laufen als root:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;apt&lt;span class="w"&gt; &lt;/span&gt;update&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&amp;amp;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;apt&lt;span class="w"&gt; &lt;/span&gt;full-upgrade&lt;span class="w"&gt; &lt;/span&gt;-y
+&lt;span class="nb"&gt;cd&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;/usr/local/src
+wget&lt;span class="w"&gt; &lt;/span&gt;https://downloads.asterisk.org/pub/telephony/asterisk/asterisk-22-current.tar.gz
+tar&lt;span class="w"&gt; &lt;/span&gt;xzf&lt;span class="w"&gt; &lt;/span&gt;asterisk-22-current.tar.gz
+&lt;span class="nb"&gt;cd&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;asterisk-22.*/
+contrib/scripts/install_prereq&lt;span class="w"&gt; &lt;/span&gt;install
+contrib/scripts/install_prereq&lt;span class="w"&gt; &lt;/span&gt;install-unpackaged
+./configure
+make&lt;span class="w"&gt; &lt;/span&gt;-j4
+make&lt;span class="w"&gt; &lt;/span&gt;install
+make&lt;span class="w"&gt; &lt;/span&gt;samples&lt;span class="w"&gt;             &lt;/span&gt;&lt;span class="c1"&gt;# Beispiele, überschreibt /etc/asterisk/*&lt;/span&gt;
+make&lt;span class="w"&gt; &lt;/span&gt;config&lt;span class="w"&gt;              &lt;/span&gt;&lt;span class="c1"&gt;# Startskript&lt;/span&gt;
+make&lt;span class="w"&gt; &lt;/span&gt;install-logrotate
+systemctl&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;enable&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;--now&lt;span class="w"&gt; &lt;/span&gt;asterisk
+asterisk&lt;span class="w"&gt; &lt;/span&gt;-rx&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;core show version&amp;quot;&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Die letzte Zeile sollte eine 22er-Version melden. &lt;code&gt;asterisk -rx&lt;/code&gt; schickt einen einzelnen Befehl an die laufende Anlage, &lt;code&gt;asterisk -rvvvvv&lt;/code&gt; öffnet die interaktive Konsole. In dieser Konsole habe ich auch viel Zeit verbracht, um den Fluss der Nachrichten durch das System zu verfolgen. Asterisk bietet da eine schöne Sicht auf die Interna.&lt;/p&gt;
+&lt;h2&gt;Telefone anlegen&lt;/h2&gt;
+&lt;p&gt;Die Beispieldateien wandern beiseite und werden durch eigene, kleine Dateien ersetzt (man kann auch &lt;code&gt;_local.conf&lt;/code&gt; nutzen und dann mit &lt;code&gt;#include&lt;/code&gt; am Ende oder Anfang der eigentlichen Config einbinden):&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="nb"&gt;cd&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;/etc/asterisk
+mv&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;pjsip.conf&lt;span class="w"&gt; &lt;/span&gt;pjsip.conf.sample
+mv&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;extensions.conf&lt;span class="w"&gt; &lt;/span&gt;extensions.conf.sample
+openssl&lt;span class="w"&gt; &lt;/span&gt;rand&lt;span class="w"&gt; &lt;/span&gt;-hex&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;12&lt;/span&gt;&lt;span class="w"&gt;     &lt;/span&gt;&lt;span class="c1"&gt;# je Telefon ein Passwort erzeugen oder einfach 1234 für den Test nutzen&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Asterisk verteilt ein Telefon auf &lt;a href="https://docs.asterisk.org/Configuration/Channel-Drivers/SIP/Configuring-res_pjsip/PJSIP-Configuration-Sections-and-Relationships/"&gt;mehrere Objekte&lt;/a&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;transport&lt;/code&gt;: Worauf lauscht Asterisk? Den teilen sich alle Telefone.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;endpoint&lt;/code&gt;: Was ist das für ein Gerät, und was darf es wählen?&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;auth&lt;/code&gt;: Wie weist es sich aus?&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;aor&lt;/code&gt;: Wo ist es gerade erreichbar? Kurz für Address Of Record.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Abschnitte mit &lt;code&gt;(!)&lt;/code&gt; am Ende sind nur Vorlagen. So bleibt der Eintrag pro Telefon kurz. Die Vorlage wird dann mit &lt;code&gt;(NAME-VORLAGE)&lt;/code&gt; eingebunden.&lt;/p&gt;
+&lt;p&gt;Die &lt;code&gt;/etc/asterisk/pjsip.conf&lt;/code&gt;:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;[transport-udp]&lt;/span&gt;
+&lt;span class="na"&gt;type&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;transport&lt;/span&gt;
+&lt;span class="na"&gt;protocol&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;udp&lt;/span&gt;
+&lt;span class="na"&gt;bind&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;0.0.0.0&lt;/span&gt;
+
+&lt;span class="c1"&gt;; ---------- Vorlagen ----------&lt;/span&gt;
+&lt;span class="na"&gt;[nebenstelle](!)&lt;/span&gt;
+&lt;span class="na"&gt;type&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;endpoint&lt;/span&gt;
+&lt;span class="na"&gt;context&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;intern&lt;/span&gt;
+&lt;span class="na"&gt;disallow&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;all&lt;/span&gt;
+&lt;span class="na"&gt;allow&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;alaw,ulaw&lt;/span&gt;
+&lt;span class="na"&gt;direct_media&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;no&lt;/span&gt;&lt;span class="w"&gt;           &lt;/span&gt;&lt;span class="c1"&gt;; Ton läuft immer über Asterisk - Telefone&lt;/span&gt;
+&lt;span class="w"&gt;                          &lt;/span&gt;&lt;span class="c1"&gt;; könnten auch direkt untereinander kommunizieren&lt;/span&gt;
+
+&lt;span class="na"&gt;[tpl-auth](!)&lt;/span&gt;
+&lt;span class="na"&gt;type&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;auth&lt;/span&gt;
+&lt;span class="na"&gt;auth_type&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;userpass&lt;/span&gt;
+
+&lt;span class="na"&gt;[tpl-aor](!)&lt;/span&gt;
+&lt;span class="na"&gt;type&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;aor&lt;/span&gt;
+&lt;span class="na"&gt;max_contacts&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;1&lt;/span&gt;&lt;span class="w"&gt;            &lt;/span&gt;&lt;span class="c1"&gt;; maximal eine Anmeldung - bei SIP-Telefon und &lt;/span&gt;
+&lt;span class="w"&gt;                          &lt;/span&gt;&lt;span class="c1"&gt;; Softphone könnte man größere Werte nutzen&lt;/span&gt;
+&lt;span class="na"&gt;remove_existing&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;yes&lt;/span&gt;&lt;span class="w"&gt;       &lt;/span&gt;&lt;span class="c1"&gt;; neue Anmeldung ersetzt die alte&lt;/span&gt;
+&lt;span class="na"&gt;qualify_frequency&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;30&lt;/span&gt;&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="c1"&gt;; alle 30 s prüfen, ob das Telefon antwortet&lt;/span&gt;
+
+&lt;span class="c1"&gt;; ---------- 1001 ----------&lt;/span&gt;
+&lt;span class="na"&gt;[1001](nebenstelle)&lt;/span&gt;
+&lt;span class="na"&gt;auth&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;auth1001&lt;/span&gt;
+&lt;span class="na"&gt;aors&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;1001&lt;/span&gt;
+&lt;span class="na"&gt;callerid&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;Telefon 1001 &amp;lt;1001&amp;gt;&lt;/span&gt;
+
+&lt;span class="na"&gt;[auth1001](tpl-auth)&lt;/span&gt;
+&lt;span class="na"&gt;username&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;1001&lt;/span&gt;
+&lt;span class="na"&gt;password&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;PASSWORT-1001&lt;/span&gt;
+
+&lt;span class="na"&gt;[1001](tpl-aor)&lt;/span&gt;
+
+&lt;span class="c1"&gt;; ---------- 1002 ----------&lt;/span&gt;
+&lt;span class="na"&gt;[1002](nebenstelle)&lt;/span&gt;
+&lt;span class="na"&gt;auth&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;auth1002&lt;/span&gt;
+&lt;span class="na"&gt;aors&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;1002&lt;/span&gt;
+&lt;span class="na"&gt;callerid&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;Telefon 1002 &amp;lt;1002&amp;gt;&lt;/span&gt;
+
+&lt;span class="na"&gt;[auth1002](tpl-auth)&lt;/span&gt;
+&lt;span class="na"&gt;username&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;1002&lt;/span&gt;
+&lt;span class="na"&gt;password&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;PASSWORT-1002&lt;/span&gt;
+
+&lt;span class="na"&gt;[1002](tpl-aor)&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;h2&gt;Der Rufnummernplan&lt;/h2&gt;
+&lt;p&gt;Was bei einer gewählten Nummer passiert, steht im Dialplan, der (verwirrenderweise) in &lt;code&gt;/etc/asterisk/extensions.conf&lt;/code&gt; abgelegt wird. Die Verbindung zu den Telefonen ist der Kontext &lt;code&gt;intern&lt;/code&gt; (eine Art Namensraum):&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;[intern]&lt;/span&gt;
+&lt;span class="c1"&gt;; Ansage&lt;/span&gt;
+&lt;span class="na"&gt;exten&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; 100,1,Answer()&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Wait(1)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Playback(hello-world)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Hangup()&lt;/span&gt;
+
+&lt;span class="c1"&gt;; Echo-Test&lt;/span&gt;
+&lt;span class="na"&gt;exten&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; 600,1,Answer()&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Wait(1)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Echo()&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Hangup()&lt;/span&gt;
+
+&lt;span class="c1"&gt;; Nebenstellen 1001 und 1002&lt;/span&gt;
+&lt;span class="na"&gt;exten&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; _100[12],1,NoOp(Anruf von ${CALLERID(num)} an ${EXTEN})&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Dial(PJSIP/${EXTEN},20)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,NoOp(Ergebnis: ${DIALSTATUS})&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Playback(vm-nobodyavail)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Hangup()&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Das liest sich wie ein Programm: Jeder Anruf beginnt bei Schritt 1, &lt;code&gt;n&lt;/code&gt; ist der jeweils nächste. Der Unterstrich leitet ein &lt;a href="https://docs.asterisk.org/Configuration/Dialplan/Pattern-Matching/"&gt;Muster&lt;/a&gt; ein, &lt;code&gt;_100[12]&lt;/code&gt; passt also auf 1001 und 1002. &lt;a href="https://docs.asterisk.org/Asterisk_22_Documentation/API_Documentation/Dialplan_Applications/Dial/"&gt;&lt;code&gt;Dial()&lt;/code&gt;&lt;/a&gt; lässt es 20 Sekunden klingeln. Die Zeilen danach sind der Plan B, falls kein Gespräch zustande kommt. Mit NoOp lassen sich schön Debug-Meldungen einfügen, die man in der asterisk-Konsole verfolgen kann.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;asterisk&lt;span class="w"&gt; &lt;/span&gt;-rx&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;core restart now&amp;quot;&lt;/span&gt;
+&lt;span class="c1"&gt;# nach ein paar Sekunden:&lt;/span&gt;
+asterisk&lt;span class="w"&gt; &lt;/span&gt;-rx&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;pjsip show endpoints&amp;quot;&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Als Softphone eignen sich zum Beispiel &lt;a href="https://www.linphone.org/"&gt;Linphone&lt;/a&gt; oder &lt;a href="https://www.zoiper.com"&gt;Zoiper&lt;/a&gt;. Unter MacOS gibt es die schlichte App &lt;a href="https://www.64characters.com"&gt;Telefon bzw. Telephone&lt;/a&gt;. Dort ein SIP-Konto eines Drittanbieters anlegen: Benutzername &lt;code&gt;1001&lt;/code&gt;, das Passwort aus der &lt;code&gt;pjsip.conf&lt;/code&gt;, als Domain die IP-Adresse der Anlage und als Transport UDP. Das zweite Telefon meldet sich genauso als &lt;code&gt;1002&lt;/code&gt; an. Läuft Asterisk in einer VM, sollte deren Netzwerk auf „Bridged“ stehen, damit auch das Smartphone sie erreicht.&lt;/p&gt;
+&lt;p&gt;Jetzt der Reihe nach wählen: Die 100 spielt eine Ansage. Die 600 schickt die eigene Stimme zurück und beweist damit, dass der Ton in beide Richtungen funktioniert. Danach ruft 1001 die 1002 an. &lt;code&gt;core show channels&lt;/code&gt; zeigt in der Konsole währenddessen zwei Kanäle: Asterisk reicht den Anruf nicht bloß durch, sondern führt zwei eigene Verbindungen und koppelt sie.&lt;/p&gt;
+&lt;h2&gt;Anrufbeantworter und Rufgruppe&lt;/h2&gt;
+&lt;p&gt;Die Postfächer kommen in eine eigene Datei, die von der &lt;code&gt;voicemail.conf&lt;/code&gt; eingebunden wird (hier mit dem oben erwähnten include):&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;touch&lt;span class="w"&gt; &lt;/span&gt;/etc/asterisk/voicemail_local.conf
+&lt;span class="nb"&gt;echo&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;#include voicemail_local.conf&amp;#39;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&amp;gt;&amp;gt;&lt;span class="w"&gt; &lt;/span&gt;/etc/asterisk/voicemail.conf
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;In der &lt;code&gt;/etc/asterisk/voicemail_local.conf&lt;/code&gt; ergänzt &lt;code&gt;(+)&lt;/code&gt; die bereits vorhandenen Abschnitte. &lt;code&gt;PIN-…&lt;/code&gt; steht jeweils für eine selbst gewählte Ziffernfolge:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="na"&gt;[general](+)&lt;/span&gt;
+&lt;span class="na"&gt;maxsecs&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;180&lt;/span&gt;&lt;span class="w"&gt;                  &lt;/span&gt;&lt;span class="c1"&gt;; höchstens 3 Minuten&lt;/span&gt;
+&lt;span class="na"&gt;minsecs&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;2&lt;/span&gt;&lt;span class="w"&gt;                    &lt;/span&gt;&lt;span class="c1"&gt;; kürzere Nachrichten verwerfen&lt;/span&gt;
+&lt;span class="na"&gt;passwordlocation&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;spooldir&lt;/span&gt;&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="c1"&gt;; geänderte PINs nicht hierher zurückschreiben&lt;/span&gt;
+
+&lt;span class="na"&gt;[default](+)&lt;/span&gt;
+&lt;span class="c1"&gt;; Postfach = PIN,Name&lt;/span&gt;
+&lt;span class="na"&gt;1001&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;PIN-1001,Telefon 1001&lt;/span&gt;
+&lt;span class="na"&gt;1002&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;PIN-1002,Telefon 1002&lt;/span&gt;
+&lt;span class="na"&gt;200&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;PIN-200,Team&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Die Voicemail-Kontext default ist getrennt von den Kontexten in der &lt;code&gt;extensions.conf&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;In der &lt;code&gt;extensions.conf&lt;/code&gt; ersetzt der folgende Teil den bisherigen Block &lt;code&gt;_100[12]&lt;/code&gt;. Variablen wie &lt;code&gt;${EXTEN}&lt;/code&gt; enthalten den Namen der angerufenen Extension (Rufnummer). Mit &lt;code&gt;$[ ]&lt;/code&gt; kann eine Bedingung geprüft werden.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="na"&gt;exten&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; _100[12],1,NoOp(Anruf von ${CALLERID(num)} an ${EXTEN})&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Dial(PJSIP/${EXTEN},20)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,NoOp(Ergebnis: ${DIALSTATUS})&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same =&amp;gt; n,GotoIf($[&amp;quot;${DIALSTATUS}&amp;quot;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;&amp;quot;BUSY&amp;quot;&lt;/span&gt;&lt;span class="na"&gt;]?besetzt)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,VoiceMail(${EXTEN}@default,u)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Hangup()&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n(besetzt),VoiceMail(${EXTEN}@default,b)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Hangup()&lt;/span&gt;
+
+&lt;span class="c1"&gt;; eigene Nachrichten abhören&lt;/span&gt;
+&lt;span class="na"&gt;exten&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; 800,1,Answer()&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Wait(1)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,VoiceMailMain(${CALLERID(num)}@default)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Hangup()&lt;/span&gt;
+
+&lt;span class="c1"&gt;; Rufgruppe: beide Telefone klingeln&lt;/span&gt;
+&lt;span class="na"&gt;exten&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; 200,1,NoOp(Rufgruppe, Anruf von ${CALLERID(num)})&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Dial(PJSIP/1001&amp;amp;PJSIP/1002,20)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,VoiceMail(200@default,u)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Hangup()&lt;/span&gt;
+
+&lt;span class="c1"&gt;; Nachrichten der Gruppe abhören&lt;/span&gt;
+&lt;span class="na"&gt;exten&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; 820,1,Answer()&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Wait(1)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,VoiceMailMain(200@default)&lt;/span&gt;
+&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;same&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;gt; n,Hangup()&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;a href="https://docs.asterisk.org/Configuration/Applications/Voicemail/"&gt;&lt;code&gt;VoiceMail()&lt;/code&gt;&lt;/a&gt; nimmt Nachrichten auf, &lt;code&gt;VoiceMailMain()&lt;/code&gt; spielt sie ab. &lt;code&gt;u&lt;/code&gt; und &lt;code&gt;b&lt;/code&gt; wählen die Begrüßung für „nicht erreichbar (unavailable)“ und „besetzt (busy)“. Das &lt;code&gt;&amp;amp;&lt;/code&gt; in &lt;code&gt;Dial()&lt;/code&gt; ruft mehrere Geräte gleichzeitig: Wer zuerst abnimmt, bekommt das Gespräch.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;asterisk&lt;span class="w"&gt; &lt;/span&gt;-rx&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;voicemail reload&amp;quot;&lt;/span&gt;
+asterisk&lt;span class="w"&gt; &lt;/span&gt;-rx&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;dialplan reload&amp;quot;&lt;/span&gt;
+asterisk&lt;span class="w"&gt; &lt;/span&gt;-rx&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;voicemail show users&amp;quot;&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;h2&gt;Wenn es hakt&lt;/h2&gt;
+&lt;p&gt;In der Konsole zeigt &lt;code&gt;pjsip set logger on&lt;/code&gt; jede SIP-Nachricht an, &lt;code&gt;pjsip set logger off&lt;/code&gt; beendet das wieder.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Symptom&lt;/th&gt;
+&lt;th&gt;Wahrscheinliche Ursache&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Kein &lt;code&gt;REGISTER&lt;/code&gt; zu sehen&lt;/td&gt;
+&lt;td&gt;Netzmodus der VM, falsche IP, Firewall (UDP 5060) oder Transport nicht UDP&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;401 Unauthorized&lt;/code&gt; nach dem ersten &lt;code&gt;REGISTER&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;Kein Fehler: Asterisk fordert damit die Zugangsdaten an&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;„Failed to authenticate“&lt;/td&gt;
+&lt;td&gt;Benutzername oder Passwort falsch&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Anmeldung klappt, Anruf ergibt 404&lt;/td&gt;
+&lt;td&gt;Nummer fehlt im Kontext, oft wurde nur &lt;code&gt;dialplan reload&lt;/code&gt; vergessen&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Anruf steht, aber kein Ton&lt;/td&gt;
+&lt;td&gt;RTP kommt nicht durch: NAT, Firewall oder fehlende Mikrofonfreigabe&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2&gt;Nach draußen telefonieren&lt;/h2&gt;
+&lt;p&gt;Für den Anschluss ans öffentliche Telefonnetz habe ich &lt;a href="https://www.freepbx.org/"&gt;FreePBX&lt;/a&gt; genutzt, eine Weboberfläche für Asterisk. All das, was ich oben in den Dateien gemacht habe, geht dort über eine sehr umfangreiche grafische Oberfläche.&lt;/p&gt;
+&lt;p&gt;Drei Bausteine genügen für den Weg nach draußen:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Der &lt;strong&gt;Trunk&lt;/strong&gt; ist die Leitung (oder mehrere) nach draußen. Hier meldet sich die Anlage selbst an, entweder beim Anbieter oder als IP-Telefon an einem vorhandenen Router wie der &lt;a href="https://fritz.com/apps/knowledge-base/FRITZ-Box-5490/42_IP-Telefon-an-FRITZ-Box-anmelden-und-einrichten"&gt;FRITZ!Box&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Die &lt;a href="https://sangomakb.atlassian.net/wiki/spaces/PG/pages/26116316/PBX+GUI+-+Inbound+Route+User+Guide"&gt;&lt;strong&gt;Inbound Route&lt;/strong&gt;&lt;/a&gt; ordnet einer angerufenen Nummer ein internes Ziel zu.&lt;/li&gt;
+&lt;li&gt;Die &lt;a href="https://sangomakb.atlassian.net/wiki/spaces/PG/pages/26181933/PBX+GUI+-+Outbound+Routes+Module+User+Guide"&gt;&lt;strong&gt;Outbound Route&lt;/strong&gt;&lt;/a&gt; entscheidet anhand der gewählten Nummer, welcher Trunk benutzt wird. Der erste Treffer gewinnt.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Ab hier kann ein Fehler Geld kosten:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Der Trunk gehört in den Kontext &lt;code&gt;from-pstn&lt;/code&gt;, nie in &lt;code&gt;from-internal&lt;/code&gt;. Sonst könnten Fremde von außen über die eigene Leitung telefonieren. Die Namen der Kontexte stammen aus FreePBX.&lt;/li&gt;
+&lt;li&gt;Die Muster für ausgehende Anrufe eng halten und Auslands- und Sonderrufnummern nur bei Bedarf freigeben.&lt;/li&gt;
+&lt;li&gt;Weboberfläche und Port 5060 nicht ins Internet freigeben.&lt;/li&gt;
+&lt;li&gt;Notrufe nicht zum Testen wählen und ein Handy als Ausweichweg behalten.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Es geht auch anders: YATE&lt;/h2&gt;
+&lt;p&gt;&lt;a href="https://github.com/yatevoip/yate"&gt;YATE&lt;/a&gt; („Yet Another Telephony Engine“) löst dieselbe Aufgabe mit einem anderen Denkmodell. Asterisk arbeitet ein Rezept ab: Schritt 1, 2, 3. Bei YATE schicken sich Module &lt;a href="https://docs.yate.ro/wiki/Yate_architecture"&gt;Nachrichten&lt;/a&gt;. Kommt ein Anruf herein, fragt das SIP-Modul mit &lt;code&gt;call.route&lt;/code&gt; in die Runde: „Wohin damit?“ Die Module werden nach Priorität gefragt, und wer das Ziel zuerst kennt, antwortet.&lt;/p&gt;
+&lt;p&gt;In der Konsole (&lt;code&gt;nc 127.0.0.1 5038&lt;/code&gt;) lässt sich dabei zusehen:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;output on
+sniffer on filter ^call.route$
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Das ist interessant, wenn man das Routing selbst programmieren möchte. Auch eigene Programme lassen sich über Skripte gut integrieren. &lt;a href="https://eventphone.de/"&gt;Eventphone&lt;/a&gt;, das Telefonnetz von vielen CCC-Veranstaltungen, hat für YATE ein &lt;a href="https://github.com/eventphone/ywsd"&gt;eigenes Routing&lt;/a&gt; entwickelt. Für den Einstieg würde ich bei Asterisk bleiben: Die Dokumentation ist umfangreicher, und der Anrufbeantworter ist schon eingebaut.&lt;/p&gt;
+&lt;p&gt;Wer tiefer einsteigen möchte, findet im Buch &lt;a href="https://www.oreilly.com/library/view/asterisk-the-definitive/9781492031598/"&gt;Asterisk: The Definitive Guide&lt;/a&gt; die Konzepte ausführlich erklärt, wenn auch anhand der älteren Version 16.&lt;/p&gt;
+&lt;p&gt;Bei YouTube haben mir die schon älteren Videos von Pascom gut geholfen. Mit dem Video &lt;a href="https://youtu.be/jMQfSsO1da4"&gt;Introducing Asterisk Phone Systems&lt;/a&gt; geht es los. Es geht nicht nur um Asterisk, sondern auch um die zugrundeliegenden Protokolle SIP und RTP bzw. Netzwerkgrundlagen wie NAT.&lt;/p&gt;</content><category term="Sonstiges"/><category term="Linux"/><category term="Server"/><category term="Tipp"/><category term="Tools"/></entry><entry><title>Filmkritiken im November 2026</title><link href="https://blog.bakera.de/filmkritiken-im-november-2026.html" rel="alternate"/><published>2026-12-04T08:00:00+01:00</published><updated>2026-12-04T08:00:00+01:00</updated><author><name>marco.bakera</name></author><id>tag:blog.bakera.de,2026-12-04:/filmkritiken-im-november-2026.html</id><summary type="html">&lt;p&gt;Auch im November gab es ein paar Filme aus meiner Watchlist.&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;
 &lt;p&gt;&lt;strong&gt;The Assistant&lt;/strong&gt; (2019, gesehen am 01.11.2026), ⭐ &lt;a href="https://letterboxd.com/pintman_/film/the-assistant-2019/"&gt;1&lt;/a&gt;: Langsam erzählt, schwer zugänglich, insgesamt kryptisch, wenngleich ein heikles Thema angesprochen wird.&lt;/p&gt;
@@ -1088,6 +1321,4 @@ Eine poetisch-symbolische Reise um die Fragen des Lebens nach Wahrheit, Tot und 
 &lt;p&gt;Herausgekommen ist der Film nicht ohne Grund zu Beginn der zweiten Amtszeit von Donald Trump. Aus der Perspektive von Kriegsreportern wird ein Bürgerkrieg ohne klare Fronten, ohne klare Positionen, ohne klare Ziele dargestellt.&lt;/p&gt;
 &lt;p&gt;&lt;a href="https://boxd.it/aS3ctV"&gt;Auf Letterboxd ansehen&lt;/a&gt;&lt;/p&gt;</content><category term="Sonstiges"/><category term="review"/><category term="film"/></entry><entry><title>The Changeling (Review)</title><link href="https://blog.bakera.de/the-changeling-1980.html" rel="alternate"/><published>2025-08-17T00:00:00+02:00</published><updated>2025-08-17T00:00:00+02:00</updated><author><name>marco.bakera</name></author><id>tag:blog.bakera.de,2025-08-17:/the-changeling-1980.html</id><content type="html">&lt;p&gt;⭐ 3&lt;/p&gt;
 &lt;p&gt;Eine komplexe Geschichte in stimmungsvollen Bildern. Ein lebendiges und später brennendes Haus, ein Medium, übersinnliche Erklärungen.&lt;/p&gt;
-&lt;p&gt;&lt;a href="https://boxd.it/aKS2vx"&gt;Auf Letterboxd ansehen&lt;/a&gt;&lt;/p&gt;</content><category term="Sonstiges"/><category term="review"/><category term="film"/></entry><entry><title>Inland Empire (Review)</title><link href="https://blog.bakera.de/inland-empire-2006.html" rel="alternate"/><published>2025-08-16T00:00:00+02:00</published><updated>2025-08-16T00:00:00+02:00</updated><author><name>marco.bakera</name></author><id>tag:blog.bakera.de,2025-08-16:/inland-empire-2006.html</id><content type="html">&lt;p&gt;⭐ -&lt;/p&gt;
-&lt;p&gt;Schwer zugänglich, sowohl inhaltlich, wie auch in der Form. Wer sich darauf einlässt, erhält eine große Spielwiese für Interpretationen.&lt;/p&gt;
-&lt;p&gt;&lt;a href="https://boxd.it/aJThep"&gt;Auf Letterboxd ansehen&lt;/a&gt;&lt;/p&gt;</content><category term="Sonstiges"/><category term="review"/><category term="film"/></entry></feed>
+&lt;p&gt;&lt;a href="https://boxd.it/aKS2vx"&gt;Auf Letterboxd ansehen&lt;/a&gt;&lt;/p&gt;</content><category term="Sonstiges"/><category term="review"/><category term="film"/></entry></feed>
