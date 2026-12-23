@@ -5,6 +5,7 @@ author: marco.bakera
 tags: Linux, Server, Tipp, Tools
 status: published
 slug: eigene-telefonanlage-mit-asterisk
+mastodon: https://chaos.social/@pintman/117834872604256640
 ---
 
 [Asterisk](https://www.asterisk.org/) ist eine freie Telefonanlage, die auf einem Raspberry Pi oder in einer kleinen VM läuft. Ich wollte mir das schon immer mal genauer anschauen und habe nun etwas Zeit in das Thema Telefonie über IP investiert. Genutzt habe ich dafür einen Lern-Skill, der mir Lektionen erstellt hat, die ich dann abarbeiten konnte.
