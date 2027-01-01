@@ -10,6 +10,7 @@
     <outline text="Bildung" title="Bildung">
       <outline type="rss" text="always beta" title="always beta" xmlUrl="https://alwaysbeta.de/feed/" htmlUrl="https://alwaysbeta.de/" />
       <outline type="rss" text="Bildungspunks" title="Bildungspunks" xmlUrl="https://bildungspunks.de/feed/" htmlUrl="https://bildungspunks.de/" />
+      <outline type="rss" text="Deepskilling" title="Deepskilling" xmlUrl="https://deepskilling.de/feed/" htmlUrl="https://deepskilling.de/" />
       <outline type="rss" text="Deutscher Bildungsserver – Innovationsportal" title="Deutscher Bildungsserver – Innovationsportal" xmlUrl="https://www.bildungsserver.de/innovationsportal/rss.xml" htmlUrl="http://www.bildungsserver.de/innovationsportal/" />
       <outline type="rss" text="Digitale Schule im 21. Jahrhundert" title="Digitale Schule im 21. Jahrhundert" xmlUrl="https://grosty.de/feed/" htmlUrl="https://grosty.de/" />
       <outline type="rss" text="Do-FOSS" title="Do-FOSS" xmlUrl="https://blog.do-foss.de/feed/" htmlUrl="https://blog.do-foss.de/" />
@@ -46,9 +47,12 @@
       <outline type="rss" text="digitalzimmer" title="digitalzimmer" xmlUrl="https://www.digitalzimmer.de/feed/" htmlUrl="https://www.digitalzimmer.de/" />
       <outline type="rss" text="DiVOC" title="DiVOC" xmlUrl="https://di.c3voc.de/feed.php" htmlUrl="https://di.c3voc.de/" />
       <outline type="rss" text="easterhegg" title="easterhegg" xmlUrl="https://www.easterhegg.eu/feed/" htmlUrl="https://www.easterhegg.eu/" />
+      <outline type="rss" text="EVENTPHONE – Blog" title="EVENTPHONE – Blog" xmlUrl="https://eventphone.de/blog/feed/" htmlUrl="https://eventphone.de/blog/" />
       <outline type="rss" text="Grant Custer" title="Grant Custer" xmlUrl="https://feed.grantcuster.com/rss.xml" htmlUrl="https://feed.grantcuster.com/" />
+      <outline type="rss" text="Hack an der Ruhr" title="Hack an der Ruhr" xmlUrl="https://hadr.un-hack-bar.de/index.xml" htmlUrl="https://hadr.un-hack-bar.de/" />
       <outline type="rss" text="Hack and Snack" title="Hack and Snack" xmlUrl="https://hackandsnack.de/index.xml" htmlUrl="https://hackandsnack.de/" />
       <outline type="rss" text="Hack im Pott" title="Hack im Pott" xmlUrl="https://hackimpott.de/feed.xml" htmlUrl="https://hackimpott.de/" />
+      <outline type="rss" text="Hamburg Hackertours" title="Hamburg Hackertours" xmlUrl="https://hackertours.hamburg.ccc.de/en/posts/index.xml" htmlUrl="https://hackertours.hamburg.ccc.de/en/posts/" />
       <outline type="rss" text="Linus Neumann" title="Linus Neumann" xmlUrl="https://linus-neumann.de/posts/index.xml#feed" htmlUrl="https://linus-neumann.de/posts/" />
       <outline type="rss" text="media.ccc.de" title="media.ccc.de" xmlUrl="https://media.ccc.de/updates.rdf" htmlUrl="http://media.ccc.de/" />
       <outline type="rss" text="Metaebene Personal Media" title="Metaebene Personal Media" xmlUrl="https://metaebene.me/feed/" htmlUrl="https://metaebene.me/" />
@@ -73,6 +77,7 @@
       <outline type="rss" text="Claims Logfile 2.0" title="Claims Logfile 2.0" xmlUrl="http://www.claimaster.de/index.php?/feeds/index.rss2" htmlUrl="http://www.claimaster.de/" />
       <outline type="rss" text="elektro.schule" title="elektro.schule" xmlUrl="http://elektro.schule/feed.php" htmlUrl="https://elektro.schule/" />
       <outline type="rss" text="elektro.schule activity" title="elektro.schule activity" xmlUrl="https://gitlab.com/elektroschule.atom" htmlUrl="https://gitlab.com/elektroschule" />
+      <outline type="rss" text="JoEtm" title="JoEtm" xmlUrl="https://joetm.de/feed/" htmlUrl="https://joetm.de/" />
       <outline type="rss" text="maikmerten" title="maikmerten" xmlUrl="https://maikmerten.livejournal.com/data/atom" htmlUrl="https://maikmerten.livejournal.com/" />
     </outline>
     <outline text="Hardware und Maker" title="Hardware und Maker">
@@ -85,6 +90,7 @@
       <outline type="rss" text="Raspberry Pi Foundation Blog" title="Raspberry Pi Foundation Blog" xmlUrl="https://www.raspberrypi.org/blog/feed/" htmlUrl="https://www.raspberrypi.org/blog/" />
       <outline type="rss" text="The MagPi" title="The MagPi" xmlUrl="https://magazine.raspberrypi.com/feed" htmlUrl="https://magazine.raspberrypi.com/articles" />
       <outline type="rss" text="Tindie Blog" title="Tindie Blog" xmlUrl="https://blog.tindie.com/feed/" htmlUrl="https://blog.tindie.com/" />
+      <outline type="rss" text="Worm-Blossom" title="Worm-Blossom" xmlUrl="https://worm-blossom.org/rss.xml" htmlUrl="https://worm-blossom.org/" />
     </outline>
     <outline text="Linux, Tech-News und Security" title="Linux, Tech-News und Security">
       <outline type="rss" text="Fefes Blog" title="Fefes Blog" xmlUrl="https://blog.fefe.de/rss.xml?html" htmlUrl="https://blog.fefe.de/" />
@@ -95,6 +101,7 @@
       <outline type="rss" text="SysadminCasts" title="SysadminCasts" xmlUrl="http://sysadmincasts.com/feed.rss" htmlUrl="https://sysadmincasts.com/" />
     </outline>
     <outline text="Lokales" title="Lokales">
+      <outline type="rss" text="BermudaPass.de" title="BermudaPass.de" xmlUrl="https://www.bermudapass.de/feed/" htmlUrl="https://www.bermudapass.de/" />
       <outline type="rss" text="Blogestra" title="Blogestra" xmlUrl="https://blogestra.de/feed/" htmlUrl="https://blogestra.de/" />
       <outline type="rss" text="bochum.de – Topmeldungen" title="bochum.de – Topmeldungen" xmlUrl="https://www.bochum.de/neu/BODirector.nsf/DIRECTOR.xsp?qname=RSS_Pressemeldungen&amp;q=21_&amp;type=2&amp;lg=DE" htmlUrl="https://www.bochum.de/" />
       <outline type="rss" text="das LABOR – Blog" title="das LABOR – Blog" xmlUrl="https://wiki.das-labor.org/w/Spezial:Semantische_Suche/-5B-5BKategorie:Blogpost-5D-5D-20-5B-5BBlog-20draft::no-5D-5D/mainlabel%3D/limit%3D50/order%3Ddescending/sort%3Dblog-5Fdate/offset%3D0/format%3Dfeed/searchlabel%3D-3Ci-20class%3D%22fa-20fa-2Dfeed%22-3E-3C-2Fi-3E/type%3Drss/title%3DBlogbeitr%C3%A4ge/description%3DNeuste-20Blogbeitr%C3%A4ge-20des-20Labors/page%3Dfull" htmlUrl="https://www.das-labor.org/" />
@@ -136,6 +143,7 @@
       <outline type="rss" text="LOW←TECH MAGAZINE" title="LOW←TECH MAGAZINE" xmlUrl="https://solar.lowtechmagazine.com/posts/index.xml" htmlUrl="https://solar.lowtechmagazine.com/posts/" />
       <outline type="rss" text="Monitor" title="Monitor" xmlUrl="https://www1.wdr.de/mediathek/audio/audio-uebersicht-100.feed" htmlUrl="https://www1.wdr.de/mediathek/audio/audio-uebersicht-100.html" />
       <outline type="rss" text="Nerdcore" title="Nerdcore" xmlUrl="https://www.nerdcore.de/feed/" htmlUrl="https://www.nerdcore.de/" />
+      <outline type="rss" text="notizBlog" title="notizBlog" xmlUrl="https://notiz.blog/feed/" htmlUrl="https://notiz.blog/" />
       <outline type="rss" text="Panorama" title="Panorama" xmlUrl="https://www.ndr.de/podcast/panorama286.xml" htmlUrl="https://www.ndr.de/fernsehen/sendungen/panorama/podcast" />
       <outline type="rss" text="Retronator" title="Retronator" xmlUrl="https://www.retronator.com/rss" htmlUrl="https://www.retronator.com/" />
       <outline type="rss" text="Schlecky Silberstein" title="Schlecky Silberstein" xmlUrl="https://schleckysilberstein.com/feed/" htmlUrl="https://schleckysilberstein.com/" />
